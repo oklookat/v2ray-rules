@@ -1,0 +1,23 @@
+{
+  "cachePath": "./build/geosite-cache",
+  "maxCacheSize": 0,
+  "input": [
+    {
+      "type": "v2ray-data",
+      "args": {
+        "uri": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data",
+        "lists": ["category-ru", "private"]
+      }
+    }
+  ],
+  "output": [
+    {
+      "type": "v2ray-dat",
+      "action": "output",
+      "args": {
+        "path": "./xray/client/geosite.dat",
+        "lists": ["category-ru", "private"]
+      }
+    }
+  ]
+}
