@@ -1,0 +1,58 @@
+name: Build Xray geoip/geosite
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Install Xray-collector
+        run: |
+          git clone --depth 1 https://github.com/oklookat/Xray-collector.git
+          cd Xray-collector && go build -o ../xray-collector . && cd ..
+          chmod +x xray-collector
+
+      - name: Prepare sources (merge no-russia)
+        run: bash xray/scripts/prepare-sources.sh
+
+      - name: Build client geosite
+        run: ./xray-collector -geosite-config xray/configs/client-geosite.json -geoip-build=false
+
+      - name: Build no-russia.dat
+        run: ./xray-collector -geosite-config xray/configs/no-russia.json -geoip-build=false
+
+      - name: Download private.dat
+        run: |
+          curl -fsSL \
+            "https://github.com/v2fly/geoip/releases/latest/download/private.dat" \
+            -o xray/client/geoip.dat
+          cp xray/client/geoip.dat xray/server/geoip.dat
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add xray/client/ xray/server/
+
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+            exit 0
+          fi
+
+          git commit -m "chore(xray): update geosite/geoip + no-russia.dat (merged)"
+          git push

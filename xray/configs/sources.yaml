@@ -1,0 +1,33 @@
+# Откуда брать списки
+sources:
+  no-russia:
+    url: "https://raw.githubusercontent.com/dartraiden/no-russia-hosts/master/hosts.txt"
+    format: hosts          # просто домены (по одному в строке)
+    match: domain          # domain: / full: / keyword:
+
+  category-ru:
+    type: v2ray-data
+    uri: "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data"
+    lists: ["category-ru"]
+
+  private:
+    type: v2ray-data
+    uri: "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data"
+    lists: ["private"]
+
+# Что собирать
+outputs:
+  client-geosite:
+    path: "xray/client/geosite.dat"
+    lists: ["category-ru", "private"]
+
+  no-russia:
+    path: "xray/server/no-russia.dat"
+    lists: ["no-russia"]
+
+  # geoip private просто копируем официальный
+  private-geoip:
+    url: "https://github.com/v2fly/geoip/releases/latest/download/private.dat"
+    targets:
+      - "xray/client/geoip.dat"
+      - "xray/server/geoip.dat"
